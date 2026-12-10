@@ -1,70 +1,47 @@
 
 
-from app.database import SessionLocal
 from app.models import Ad as AD
 
+from sqlalchemy.orm import Session
 
-def ad_exist(ad_id:int) ->bool:
-    db = SessionLocal()
-    try:
-        return db.query(AD).filter(AD.id == ad_id).first() is not None
-    finally:
-        db.close()
+def ad_exist(db:Session, ad_id:int) ->bool:
+    return db.query(AD).filter(AD.id == ad_id).first() is not None
 
 
-def get_all_ads() -> list[AD]:
-    db = SessionLocal()
-    try:
-        return db.query(AD).all() 
-    finally:
-        db.close()
-
-def create_ad(ad:AD) -> AD:
-    db = SessionLocal()
-    try:
-        db.add(ad)
-        db.commit()
-        db.refresh(ad)
-        return ad
-    finally:
-        db.close()
+def get_all_ads(db:Session, ) -> list[AD]:
+    return db.query(AD).all() 
+    
+def create_ad(db:Session, ad:AD) -> AD:
+    db.add(ad)
+    return ad
+    
     
 
-def update_ad(ad_id: int, updated_data: dict) -> AD | None:
-    db = SessionLocal()
-    try:
-        ad = db.get(AD, ad_id)
+def update_ad(db:Session, ad_id: int, updated_data: dict) -> AD | None:
+    ad = db.get(AD, ad_id)
 
-        if ad is None:
-            return False
+    if ad is None:
+        return None
         
-        for k, data in updated_data.items():
-            setattr(ad, k, data)
-        db.commit()
-        db.refresh(ad)
-        return ad
-    finally:
-        db.close()
+    for k, data in updated_data.items():
+        setattr(ad, k, data)
+    
+    
+    return ad
+    
 
-def delete_ad(ad_id: int) -> bool:
-    db = SessionLocal()
-    try:
-        ad = db.get(AD, ad_id)
+def delete_ad(db:Session, ad_id: int) -> bool:
+    ad = db.get(AD, ad_id)
 
-        if ad is None:
-            return None
+    if ad is None:
+        return False
         
-        db.delete(ad)
-        db.commit()
-        return True
-    finally:
-        db.close()
+    db.delete(ad)
+    return True
 
-def get_ad_by_id(ad_id:int) -> AD | None:
-    db = SessionLocal()
-    try:
-        return db.get(AD, ad_id)
-    finally:
-        db.close()
+
+def get_ad_by_id(db: Session, ad_id:int) -> AD | None:
+    return db.get(AD, ad_id)
+    
 
 
