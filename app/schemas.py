@@ -50,3 +50,7 @@ class AdUpdate(BaseModel):
             raise ValueError("Ad name cannot be empty")
         return v
 
+
+class UserCreate(BaseModel):
+    
+
