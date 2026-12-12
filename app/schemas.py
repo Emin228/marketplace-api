@@ -1,7 +1,7 @@
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
-
+from pydantic import BaseModel, ConfigDict, Field, field_validator, EmailStr
+from datetime import datetime
 
 class AdBase(BaseModel):
     ad_name: str = Field(..., max_length=127) 
@@ -52,5 +52,31 @@ class AdUpdate(BaseModel):
 
 
 class UserCreate(BaseModel):
+    username: str = Field(max_length=50)
+    email: EmailStr 
+    password: str = Field(min_length=8, max_length=128)
+    
+    
+
+    @field_validator("username")
+    @classmethod
+    def user_name_not_empty(cls, v:str ) -> str:
+    
+        v = v.strip()
+        if len(v) < 3:
+            raise ValueError("Username must contain at least 3 characters")
+        if not v:
+            raise ValueError("User name cannot be empty")
+        return v
+
+class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
+    id: int
+    username: str = Field(max_length=50)
+    email: EmailStr 
+    is_active: bool 
+    created_at: datetime 
+    
     
 
