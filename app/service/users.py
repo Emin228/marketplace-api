@@ -31,3 +31,16 @@ def register_user(db: Session, user: UserCreate) -> User:
     db.commit()
     db.refresh(created_user)
     return created_user
+
+
+def get_user_by_id(db: Session, user_id: int):
+    user = users_repository.get_user_by_id(db, user_id)
+
+
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f'User with id {user_id} does not exist'
+        )
+
+    return user
