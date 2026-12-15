@@ -2,7 +2,7 @@
 from fastapi import HTTPException
 
 from app.models import User
-from app.schemas import UserCreate
+from app.schemas import UserCreate, UserLogin
 from app.repository import users as users_repository
 from app.core import security
 
@@ -31,6 +31,18 @@ def register_user(db: Session, user: UserCreate) -> User:
     db.commit()
     db.refresh(created_user)
     return created_user
+
+
+def authenticate_user(db: Session, user: UserLogin) -> User:
+    db_user = users_repository.get_user_by_email(db, user.email)
+    if db_user is None or not security.verify_password(user.password, db_user.hashed_password):
+        raise HTTPException(
+            status_code=401,
+            detail='Invalid email or password'
+        )
+    return db_user
+
+
 
 
 def get_user_by_id(db: Session, user_id: int):
